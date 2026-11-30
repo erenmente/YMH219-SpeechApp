@@ -324,6 +324,7 @@ partial class MainForm
         this.btnSaveStt.TabIndex = 5;
         this.btnSaveStt.Text = "Kaydet";
         this.btnSaveStt.UseVisualStyleBackColor = true;
+        this.btnSaveStt.Click += new System.EventHandler(this.btnSaveStt_Click);
         //
         // pnlSttIndicator
         //

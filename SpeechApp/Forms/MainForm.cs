@@ -12,6 +12,7 @@ public partial class MainForm : Form
 {
     private TextToSpeechService? _tts;
     private readonly SpeechToTextService _stt = new();
+    private readonly TranscriptFileService _transcriptFileService = new();
 
     // Okunan kelimenin vurgulanması için son vurgulanan aralık
     private int _highlightStart = -1;
@@ -303,6 +304,38 @@ public partial class MainForm : Form
         rtbSttText.Clear();
         lstRecognitions.Items.Clear();
         lblHypothesis.Text = "";
+    }
+
+    private void btnSaveStt_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(rtbSttText.Text))
+        {
+            ShowWarning("Kaydedilecek metin yok. Önce konuşma tanıma ile metin oluşturun veya metin alanına yazın.");
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Dönüştürülen metni kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt",
+            FileName = _transcriptFileService.CreateDefaultFileName()
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            _transcriptFileService.Save(dialog.FileName, rtbSttText.Text,
+                lstRecognitions.Items.OfType<RecognitionEntry>());
+            tsslStatus.Text = $"Kaydedildi: {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowError($"Dosya kaydedilemedi.\n\nAyrıntı: {ex.Message}");
+        }
     }
 
     private void Stt_TextRecognized(object? sender, RecognitionEntry entry)
