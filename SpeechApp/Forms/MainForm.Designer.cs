@@ -294,6 +294,7 @@ partial class MainForm
         this.btnStartListening.TabIndex = 2;
         this.btnStartListening.Text = "● Dinlemeyi Başlat";
         this.btnStartListening.UseVisualStyleBackColor = true;
+        this.btnStartListening.Click += new System.EventHandler(this.btnStartListening_Click);
         //
         // btnStopListening
         //
@@ -303,6 +304,7 @@ partial class MainForm
         this.btnStopListening.TabIndex = 3;
         this.btnStopListening.Text = "■ Durdur";
         this.btnStopListening.UseVisualStyleBackColor = true;
+        this.btnStopListening.Click += new System.EventHandler(this.btnStopListening_Click);
         //
         // btnClearStt
         //
@@ -312,6 +314,7 @@ partial class MainForm
         this.btnClearStt.TabIndex = 4;
         this.btnClearStt.Text = "Temizle";
         this.btnClearStt.UseVisualStyleBackColor = true;
+        this.btnClearStt.Click += new System.EventHandler(this.btnClearStt_Click);
         //
         // btnSaveStt
         //

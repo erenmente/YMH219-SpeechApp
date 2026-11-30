@@ -1,4 +1,5 @@
 using System.Speech.Synthesis;
+using SpeechApp.Models;
 using SpeechApp.Services;
 
 namespace SpeechApp.Forms;
@@ -10,6 +11,7 @@ namespace SpeechApp.Forms;
 public partial class MainForm : Form
 {
     private TextToSpeechService? _tts;
+    private readonly SpeechToTextService _stt = new();
 
     // Okunan kelimenin vurgulanması için son vurgulanan aralık
     private int _highlightStart = -1;
@@ -23,11 +25,13 @@ public partial class MainForm : Form
     private void MainForm_Load(object? sender, EventArgs e)
     {
         InitializeTextToSpeech();
+        InitializeSpeechToText();
     }
 
     private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
         _tts?.Dispose();
+        _stt.Dispose();
     }
 
     #region Text-to-Speech
@@ -235,6 +239,123 @@ public partial class MainForm : Form
                 lblTtsStatus.ForeColor = SystemColors.ControlText;
                 break;
         }
+    }
+
+    #endregion
+
+    #region Speech-to-Text
+
+    private void InitializeSpeechToText()
+    {
+        _stt.TextRecognized += Stt_TextRecognized;
+        _stt.Hypothesized += Stt_Hypothesized;
+        _stt.AudioLevelChanged += Stt_AudioLevelChanged;
+        _stt.ListeningStopped += Stt_ListeningStopped;
+
+        List<string> languages = SpeechToTextService.GetInstalledLanguages();
+        cmbLanguages.Items.AddRange(languages.ToArray());
+
+        if (languages.Count > 0)
+        {
+            // Varsa Türkçe, yoksa İngilizce (ABD), o da yoksa ilk dil seçilir.
+            int index = languages.IndexOf("tr-TR");
+            if (index < 0)
+            {
+                index = languages.IndexOf("en-US");
+            }
+            cmbLanguages.SelectedIndex = Math.Max(index, 0);
+        }
+
+        UpdateSttStatus();
+    }
+
+    private void btnStartListening_Click(object? sender, EventArgs e)
+    {
+        if (cmbLanguages.SelectedItem is not string language)
+        {
+            ShowError("Bu bilgisayarda yüklü bir konuşma tanıma dili bulunamadı.\n\n" +
+                      "Windows Ayarlar > Saat ve dil > Konuşma bölümünden bir konuşma tanıma dili " +
+                      "(ör. English - United States) yükleyip uygulamayı yeniden başlatın.");
+            return;
+        }
+
+        try
+        {
+            _stt.Start(language);
+            tsslStatus.Text = $"Dinleniyor ({language}). Konuşmaya başlayabilirsiniz.";
+        }
+        catch (SpeechServiceException ex)
+        {
+            ShowError(ex.Message);
+        }
+
+        UpdateSttStatus();
+    }
+
+    private void btnStopListening_Click(object? sender, EventArgs e)
+    {
+        _stt.Stop();
+        lblSttStatus.Text = "Durduruluyor...";
+    }
+
+    private void btnClearStt_Click(object? sender, EventArgs e)
+    {
+        rtbSttText.Clear();
+        lstRecognitions.Items.Clear();
+        lblHypothesis.Text = "";
+    }
+
+    private void Stt_TextRecognized(object? sender, RecognitionEntry entry)
+    {
+        RunOnUiThread(() =>
+        {
+            rtbSttText.AppendText(entry.Text + Environment.NewLine);
+            rtbSttText.ScrollToCaret();
+
+            lstRecognitions.Items.Add(entry);
+            lstRecognitions.TopIndex = lstRecognitions.Items.Count - 1;
+
+            lblHypothesis.Text = "";
+            tsslStatus.Text = $"Tanındı: \"{entry.Text}\" (güven %{entry.Confidence * 100:0})";
+        });
+    }
+
+    private void Stt_Hypothesized(object? sender, string text)
+    {
+        RunOnUiThread(() => lblHypothesis.Text = $"Algılanıyor: {text} ...");
+    }
+
+    private void Stt_AudioLevelChanged(object? sender, int level)
+    {
+        RunOnUiThread(() => pbMicLevel.Value = Math.Clamp(level, 0, 100));
+    }
+
+    private void Stt_ListeningStopped(object? sender, EventArgs e)
+    {
+        RunOnUiThread(() =>
+        {
+            pbMicLevel.Value = 0;
+            lblHypothesis.Text = "";
+            tsslStatus.Text = "Dinleme durduruldu.";
+            UpdateSttStatus();
+        });
+    }
+
+    /// <summary>STT butonlarını ve "Dinleniyor" göstergesini günceller.</summary>
+    private void UpdateSttStatus()
+    {
+        bool listening = _stt.IsListening;
+        bool hasLanguage = cmbLanguages.Items.Count > 0;
+
+        btnStartListening.Enabled = !listening;
+        btnStopListening.Enabled = listening;
+        cmbLanguages.Enabled = !listening && hasLanguage;
+
+        pnlSttIndicator.BackColor = listening ? Color.Red : Color.Gray;
+        lblSttStatus.ForeColor = listening ? Color.Red : SystemColors.ControlText;
+        lblSttStatus.Text = listening
+            ? "● Dinleniyor..."
+            : hasLanguage ? "Dinlenmiyor" : "Tanıma motoru bulunamadı";
     }
 
     #endregion
