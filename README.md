@@ -88,6 +88,10 @@ SpeechApp/
 |-------------------------|-------------------------------|
 | ![TTS](docs/screenshots/01-tts.png) | ![STT](docs/screenshots/02-stt.png) |
 
+> İkinci görüntüde tanıma sonuçlarının güven skoru düşüktür (%0-1): test, sanal makine mikrofonu ve
+> kullanıcıya göre eğitilmemiş Windows dikte motoruyla yapılmıştır. Tanıma, zaman damgası ve güven skoru
+> listeleme işlevleri ise beklendiği gibi çalışmaktadır.
+
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - `System.Speech` yalnızca Windows'ta çalışır.
