@@ -120,6 +120,7 @@ partial class MainForm
         this.cmbVoices.Name = "cmbVoices";
         this.cmbVoices.Size = new System.Drawing.Size(328, 23);
         this.cmbVoices.TabIndex = 2;
+        this.cmbVoices.SelectedIndexChanged += new System.EventHandler(this.cmbVoices_SelectedIndexChanged);
         //
         // lblRate
         //
@@ -140,6 +141,7 @@ partial class MainForm
         this.tbRate.Size = new System.Drawing.Size(280, 45);
         this.tbRate.TabIndex = 4;
         this.tbRate.TickFrequency = 2;
+        this.tbRate.ValueChanged += new System.EventHandler(this.tbRate_ValueChanged);
         //
         // lblRateValue
         //
@@ -170,6 +172,7 @@ partial class MainForm
         this.tbVolume.TabIndex = 7;
         this.tbVolume.TickFrequency = 10;
         this.tbVolume.Value = 100;
+        this.tbVolume.ValueChanged += new System.EventHandler(this.tbVolume_ValueChanged);
         //
         // lblVolumeValue
         //
@@ -188,6 +191,7 @@ partial class MainForm
         this.btnSpeak.TabIndex = 9;
         this.btnSpeak.Text = "▶ Oku";
         this.btnSpeak.UseVisualStyleBackColor = true;
+        this.btnSpeak.Click += new System.EventHandler(this.btnSpeak_Click);
         //
         // btnPause
         //
@@ -197,6 +201,7 @@ partial class MainForm
         this.btnPause.TabIndex = 10;
         this.btnPause.Text = "Duraklat";
         this.btnPause.UseVisualStyleBackColor = true;
+        this.btnPause.Click += new System.EventHandler(this.btnPause_Click);
         //
         // btnStopSpeaking
         //
@@ -206,6 +211,7 @@ partial class MainForm
         this.btnStopSpeaking.TabIndex = 11;
         this.btnStopSpeaking.Text = "■ Durdur";
         this.btnStopSpeaking.UseVisualStyleBackColor = true;
+        this.btnStopSpeaking.Click += new System.EventHandler(this.btnStopSpeaking_Click);
         //
         // btnClearTts
         //
@@ -215,6 +221,7 @@ partial class MainForm
         this.btnClearTts.TabIndex = 12;
         this.btnClearTts.Text = "Temizle";
         this.btnClearTts.UseVisualStyleBackColor = true;
+        this.btnClearTts.Click += new System.EventHandler(this.btnClearTts_Click);
         //
         // pnlTtsIndicator
         //
@@ -420,6 +427,8 @@ partial class MainForm
         this.Name = "MainForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
         this.Text = "Speech-to-Text / Text-to-Speech - YMH219";
+        this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
+        this.Load += new System.EventHandler(this.MainForm_Load);
         this.grpTts.ResumeLayout(false);
         this.grpTts.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)(this.tbRate)).EndInit();
